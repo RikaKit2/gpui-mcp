@@ -9,6 +9,9 @@ use base64::Engine as _;
 use gpui_mcp_protocol::{NativeWindowId, ProcessId, Rect, Screenshot, ScreenshotTarget};
 use image::{DynamicImage, ImageFormat, RgbaImage};
 
+#[cfg(target_os = "linux")]
+mod niri_capture;
+
 const MAX_IMAGE_DIMENSION: u32 = 16_384;
 const MAX_ENCODED_BYTES: usize = 16 * 1024 * 1024;
 #[cfg(any(target_os = "windows", test))]
@@ -384,6 +387,17 @@ fn capture_frame(
         &mut dyn FnMut() -> Result<RgbaImage, CaptureFailure>,
     ) -> Result<RgbaImage, CaptureFailure>,
 ) -> Result<NativeFrame, CaptureFailure> {
+    #[cfg(target_os = "linux")]
+    if niri_capture::is_available() {
+        if let Ok(windows) = xcap::Window::all()
+            && find_native_window(windows, target).is_ok()
+        {
+            // Fall through to standard X11 capture when the window is exposed via X11/XWayland.
+        } else {
+            return niri_capture::capture_frame(target);
+        }
+    }
+
     let windows = xcap::Window::all().map_err(|_| CaptureFailure::WindowEnumeration)?;
     let native_window = find_native_window(windows, target)?;
     let origin = native_window

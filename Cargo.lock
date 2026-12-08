@@ -2899,6 +2899,8 @@ dependencies = [
  "base64 0.22.1",
  "gpui-mcp-protocol",
  "image",
+ "serde_json",
+ "tempfile",
  "windows-capture 2.0.0",
  "xcap",
 ]

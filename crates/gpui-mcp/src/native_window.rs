@@ -20,6 +20,11 @@ pub(crate) fn id(window: &Window) -> Option<u32> {
         RawWindowHandle::Xcb(handle) => Some(handle.window.get()),
         #[cfg(target_os = "macos")]
         RawWindowHandle::AppKit(handle) => appkit_window_number(handle),
+        #[cfg(target_os = "linux")]
+        RawWindowHandle::Wayland(_) => match std::env::var_os("NIRI_SOCKET") {
+            Some(_) => Some(std::process::id()),
+            None => None,
+        },
         _ => None,
     }
 }
