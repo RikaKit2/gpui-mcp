@@ -1,0 +1,36 @@
+version: 2
+updates:
+  # Maintain Rust dependencies for Cargo
+  - package-ecosystem: "cargo"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "09:00"
+    cooldown:
+      default-days: 7
+    groups:
+      cargo-dependencies:
+        patterns: ["*"]
+    open-pull-requests-limit: 3
+    versioning-strategy: increase-if-necessary
+    labels:
+      - "dependencies"
+      - "rust"
+
+  # Maintain GitHub Actions dependencies
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "09:00"
+    cooldown:
+      default-days: 7
+    groups:
+      actions-dependencies:
+        patterns: ["*"]
+    open-pull-requests-limit: 2
+    labels:
+      - "dependencies"
+      - "github-actions"

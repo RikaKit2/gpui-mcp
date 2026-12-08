@@ -318,9 +318,9 @@ fn dispatch_pointer_test_input(
         }
         TestInput::Scroll { delta_x, delta_y } => {
             let delta = ScrollDelta::Pixels(point(px(-*delta_x), px(-*delta_y)));
-            // Zed's GPUI renamed `ScrollWheelEvent` to `ScrollEvent` and records
-            // which device produced it.
-            #[cfg(feature = "zed")]
+            // Zed's GPUI and `gpui-pre` 0.3.16+ renamed `ScrollWheelEvent` to
+            // `ScrollEvent` and record which device produced it.
+            #[cfg(any(feature = "zed", feature = "gpui-pre"))]
             let event = PlatformInput::Scroll(gpui::ScrollEvent {
                 position: center,
                 delta,
@@ -328,7 +328,7 @@ fn dispatch_pointer_test_input(
                 touch_phase: TouchPhase::Moved,
                 source: gpui::ScrollSource::Pointer,
             });
-            #[cfg(not(feature = "zed"))]
+            #[cfg(not(any(feature = "zed", feature = "gpui-pre")))]
             let event = PlatformInput::ScrollWheel(gpui::ScrollWheelEvent {
                 position: center,
                 delta,

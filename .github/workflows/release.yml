@@ -1,0 +1,61 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_PROFILE_RELEASE_LTO: "thin"
+  CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "1"
+
+jobs:
+  build-release:
+    name: Build & Publish Release
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install system dependencies & Mold linker (Linux)
+        run: |
+          set -eux
+          export DEBIAN_FRONTEND=noninteractive
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends \
+            gcc g++ clang libclang-dev mold pkg-config cmake \
+            libpipewire-0.3-dev libdbus-1-dev \
+            libwayland-dev libxkbcommon-dev libxkbcommon-x11-dev \
+            libfontconfig-dev libxrandr-dev libegl-dev libgbm-dev libegl1-mesa-dev \
+            libx11-xcb-dev libxcb1-dev libxcb-render0-dev libxcb-shape0-dev \
+            libxcb-xfixes0-dev libxcb-randr0-dev libxcb-shm0-dev libxcb-xinput-dev \
+            libxcb-composite0-dev libvulkan-dev libasound2-dev \
+            libssl-dev libzstd-dev jq
+          sudo apt-get -qq clean
+          sudo rm -rf /var/lib/apt/lists/*
+          mold --version
+      - uses: dtolnay/rust-toolchain@nightly
+      - uses: Swatinem/rust-cache@v2
+      - name: Build release binary (gpui-mcp)
+        env:
+          CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER: clang
+          RUSTFLAGS: "-C link-arg=-fuse-ld=mold"
+        run: cargo build --release -p gpui-mcp-server --locked
+      - name: Package release assets
+        run: |
+          mkdir -p release-assets
+          cp target/release/gpui-mcp release-assets/gpui-mcp
+          sha256sum release-assets/gpui-mcp > release-assets/gpui-mcp.sha256
+          ARCHIVE="gpui-mcp-x86_64-unknown-linux-gnu.tar.gz"
+          tar -czvf "release-assets/$ARCHIVE" -C target/release gpui-mcp
+          sha256sum "release-assets/$ARCHIVE" > "release-assets/$ARCHIVE.sha256"
+      - name: Publish to GitHub Releases
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: release-assets/*
+          generate_release_notes: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -1,5 +1,5 @@
 {
-  "vendored": "0.3.7",
+  "vendored": "0.3.16",
   "versions": {
     "0.3.5": {
       "sha256": "2a9ca98fdcad06276de623c2f48ebd710f1e7724eebef2f2673c583e85dc8335",
@@ -12,6 +12,10 @@
     "0.3.7": {
       "sha256": "0e87a42bb37c7cb4e76dd1ac0ce88851e46e976e0373a47ab3e0757abffee54d",
       "zed_rev": "1a28cff4b409169bac058bca40dfbfeb7621d19b"
+    },
+    "0.3.16": {
+      "sha256": "1187be100b89c72fde97a3cff45523ea097e8bce74e798d9395f96fdda0ff01c",
+      "zed_rev": "344bcda06a42124147911e689684d48a8853ef6b"
     }
   }
 }

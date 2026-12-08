@@ -10,7 +10,7 @@ use gpui_mcp_protocol::{
 /// The OS whose conventions resolve `secondary-` when a keystroke is checked
 /// without an [`App`]. It decides only which modifier `secondary-` becomes,
 /// never whether the keystroke parses.
-#[cfg(feature = "zed")]
+#[cfg(any(feature = "zed", feature = "gpui-pre"))]
 const BUILD_TARGET_OS: gpui::OperatingSystem = if cfg!(target_os = "macos") {
     gpui::OperatingSystem::Mac
 } else if cfg!(target_os = "windows") {
@@ -27,12 +27,12 @@ const BUILD_TARGET_OS: gpui::OperatingSystem = if cfg!(target_os = "macos") {
 /// Zed's GPUI keeps `Keystroke::parse` for static strings; run-time text goes
 /// through `Keystroke::parse_with_os`.
 fn parse_keystroke(source: &str, cx: Option<&App>) -> Result<Keystroke, BridgeError> {
-    #[cfg(feature = "zed")]
+    #[cfg(any(feature = "zed", feature = "gpui-pre"))]
     let parsed = Keystroke::parse_with_os(
         source,
         cx.map_or(BUILD_TARGET_OS, |cx| cx.platform_info().os),
     );
-    #[cfg(not(feature = "zed"))]
+    #[cfg(not(any(feature = "zed", feature = "gpui-pre")))]
     let parsed = {
         let _ = cx;
         Keystroke::parse(source)
@@ -140,9 +140,9 @@ pub(crate) fn dispatch_pointer(
     Ok(())
 }
 
-/// A mouse-wheel scroll at `position`. Zed's GPUI renamed `ScrollWheelEvent`
-/// to `ScrollEvent` and records which device produced it.
-#[cfg(feature = "zed")]
+/// A mouse-wheel scroll at `position`. Zed's GPUI and `gpui-pre` 0.3.16+ renamed
+/// `ScrollWheelEvent` to `ScrollEvent` and record which device produced it.
+#[cfg(any(feature = "zed", feature = "gpui-pre"))]
 fn scroll_input(position: gpui::Point<gpui::Pixels>, delta: ScrollDelta) -> PlatformInput {
     PlatformInput::Scroll(gpui::ScrollEvent {
         position,
@@ -154,7 +154,7 @@ fn scroll_input(position: gpui::Point<gpui::Pixels>, delta: ScrollDelta) -> Plat
 }
 
 /// A mouse-wheel scroll at `position`.
-#[cfg(not(feature = "zed"))]
+#[cfg(not(any(feature = "zed", feature = "gpui-pre")))]
 fn scroll_input(position: gpui::Point<gpui::Pixels>, delta: ScrollDelta) -> PlatformInput {
     PlatformInput::ScrollWheel(gpui::ScrollWheelEvent {
         position,
